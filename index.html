@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poem Reflection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 900px;
+        }
+        textarea {
+            resize: vertical;
+        }
+        /* Custom scrollbar for better aesthetics */
+        .gallery-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .gallery-container::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 4px;
+        }
+        .gallery-container::-webkit-scrollbar-track {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-6 min-h-screen flex items-center justify-center">
+
+    <!-- Main Container -->
+    <div class="container mx-auto bg-white shadow-xl rounded-2xl p-8 space-y-8">
+        <header class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 tracking-tight mb-2">Poem Reflection</h1>
+            <p class="text-lg text-gray-500">A space to analyze and reflect on poetry.</p>
+        </header>
+
+        <!-- User Information Section -->
+        <section class="text-center text-sm text-gray-500">
+            <p>Your unique User ID: <span id="user-id" class="font-mono text-gray-700 font-bold">Loading...</span></p>
+        </section>
+
+        <!-- Poem Input Section -->
+        <section class="space-y-4">
+            <label for="student-name" class="text-sm font-medium text-gray-600">Your Name:</label>
+            <input type="text" id="student-name" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" placeholder="e.g., Jane Doe">
+            
+            <label for="poem-select" class="text-sm font-medium text-gray-600">Select a poem:</label>
+            <select id="poem-select" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                <option value="" disabled selected>-- Select a Poem --</option>
+                <option value="annabel_lee">Annabel Lee by Edgar Allan Poe</option>
+                <option value="road_not_taken">The Road Not Taken by Robert Frost</option>
+            </select>
+        </section>
+
+        <!-- Poem Display Section -->
+        <section class="space-y-4">
+            <label for="poem-display" class="text-sm font-medium text-gray-600">Poem Text:</label>
+            <div id="poem-display" class="w-full p-4 border border-gray-300 rounded-lg bg-gray-50 h-96 overflow-y-auto whitespace-pre-wrap">
+                <p class="text-gray-400 italic">Please select a poem from the dropdown above to view its text.</p>
+            </div>
+        </section>
+
+        <!-- Reflection Questions Section -->
+        <section class="space-y-6">
+            <div class="space-y-2">
+                <label for="initial-reaction" class="text-sm font-medium text-gray-600">1. What was your initial reaction to the poem? What feelings or images came to mind?</label>
+                <textarea id="initial-reaction" rows="4" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" placeholder="Type your answer here..."></textarea>
+            </div>
+            
+            <div class="space-y-2">
+                <label for="main-idea" class="text-sm font-medium text-gray-600">2. What do you believe is the main idea or theme of the poem?</label>
+                <textarea id="main-idea" rows="4" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" placeholder="Type your answer here..."></textarea>
+            </div>
+            
+            <div class="space-y-2">
+                <label for="favorite-line" class="text-sm font-medium text-gray-600">3. Write down a favorite line or phrase and explain why it resonates with you.</label>
+                <textarea id="favorite-line" rows="4" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" placeholder="Type your answer here..."></textarea>
+            </div>
+        </section>
+
+        <!-- Submission Buttons -->
+        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 justify-center">
+            <button id="submit-button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-full shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Submit Reflection
+            </button>
+            <button id="clear-button" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 px-6 rounded-full shadow-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-400">
+                Clear All
+            </button>
+        </div>
+
+        <!-- Submitted Reflections Gallery -->
+        <section class="space-y-6 mt-12">
+            <div class="flex items-center justify-between">
+                <h2 class="text-3xl font-bold text-gray-800">Submitted Poems Gallery</h2>
+                <div class="space-x-2 flex items-center">
+                    <label for="rating-filter" class="text-sm font-medium text-gray-600">Min Rating:</label>
+                    <input type="number" id="rating-filter" min="0" max="5" value="0" class="w-16 p-2 border border-gray-300 rounded-lg text-center">
+                </div>
+            </div>
+            <div id="gallery" class="gallery-container p-4 bg-gray-50 rounded-lg border border-gray-200 h-96 overflow-y-auto space-y-4">
+                <p id="loading-message" class="text-center text-gray-500 italic">Loading submitted poems...</p>
+            </div>
+        </section>
+
+        <!-- Message Box -->
+        <div id="message-box" class="hidden text-center p-4 rounded-lg transition-opacity duration-300 opacity-0"></div>
+
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, onSnapshot, orderBy, doc, updateDoc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- Firebase Setup ---
+        // Global variables for Firebase configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Initialize Firebase services
+        let app;
+        let auth;
+        let db;
+        let userId = 'unknown';
+        let isAuthReady = false;
+
+        if (Object.keys(firebaseConfig).length > 0) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            // Log debug information for Firestore
+            setLogLevel('Debug');
+
+            // Sign in anonymously or with custom token
+            const signIn = async () => {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    userId = auth.currentUser.uid;
+                    isAuthReady = true;
+                    document.getElementById('user-id').textContent = userId;
+                    console.log('Firebase authenticated successfully with user ID:', userId);
+
+                    // --- Firestore Real-time Listener (The "Gallery") ---
+                    const reflectionsRef = collection(db, `artifacts/${appId}/public/data/reflections`);
+                    const q = query(reflectionsRef, orderBy('timestamp', 'desc'));
+
+                    onSnapshot(q, (snapshot) => {
+                        loadingMessage.classList.add('hidden');
+                        gallery.innerHTML = '';
+                        const minRating = parseInt(ratingFilterInput.value, 10);
+                        let count = 0;
+
+                        snapshot.forEach((doc) => {
+                            const data = doc.data();
+                            const reflectionId = doc.id;
+                            const rating = data.rating !== null ? data.rating : 0;
+                            
+                            if (rating >= minRating) {
+                                count++;
+                                const reflectionCard = createReflectionCard(data, reflectionId);
+                                gallery.appendChild(reflectionCard);
+                            }
+                        });
+                        if (count === 0) {
+                            const noResultsMessage = document.createElement('p');
+                            noResultsMessage.textContent = "No reflections found matching the filter.";
+                            noResultsMessage.className = "text-center text-gray-500 italic";
+                            gallery.appendChild(noResultsMessage);
+                        }
+                    }, (error) => {
+                        console.error("Error listening to collection: ", error);
+                        loadingMessage.textContent = 'Failed to load submissions.';
+                    });
+                } catch (error) {
+                    console.error("Firebase Auth Error:", error);
+                    showMessageBox('bg-red-100 border border-red-200 text-red-700', 'Authentication failed. Please refresh the page.');
+                }
+            };
+            signIn();
+        } else {
+            console.error("Firebase config not available. App will not save data.");
+            document.getElementById('user-id').textContent = 'Not connected';
+        }
+
+        // --- Poem Data ---
+        const poems = {
+            "annabel_lee": "ANNABEL LEE\n\nIt was many and many a year ago,\nIn a kingdom by the sea,\nThat a maiden there lived whom you may know\nBy the name of Annabel Lee;\nAnd this maiden she lived with no other thought\nThan to love and be loved by me.\n\nI was a child and she was a child,\nIn this kingdom by the sea:\nBut we loved with a love that was more than love--\nI and my Annabel Lee;\nWith a love that the winged seraphs of heaven\nCoveted her and me.\n\nAnd this was the reason that, long ago,\nIn this kingdom by the sea,\nA wind blew out of a cloud, chilling\nMy beautiful Annabel Lee;\nSo that her highborn kinsmen came\nAnd bore her away from me,\nTo shut her up in a sepulchre\nIn this kingdom by the sea.\n\nThe angels, not half so happy in heaven,\nWent envying her and me--\nYes!--that was the reason (as all men know,\nIn this kingdom by the sea)\nThat the wind came out of the cloud by night,\nChilling and killing my Annabel Lee.\n\nBut our love it was stronger by far than the love\nOf those who were older than we--\nOf many far wiser than we--\nAnd neither the angels in heaven above,\nNor the demons down under the sea,\nCan ever dissever my soul from the soul\nOf the beautiful Annabel Lee:\n\nFor the moon never beams, without bringing me dreams\nOf the beautiful Annabel Lee;\nAnd the stars never rise, but I feel the bright eyes\nOf the beautiful Annabel Lee;\nAnd so, all the night-tide, I lie down by the side\nOf my darling--my darling--my life and my bride,\nIn her sepulchre there by the sea--\nIn her tomb by the sounding sea.",
+            "road_not_taken": "THE ROAD NOT TAKEN\n\nTwo roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;\n\nThen took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,\n\nAnd both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.\n\nI shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I--\nI took the one less traveled by,\nAnd that has made all the difference."
+        };
+
+        // --- DOM Elements ---
+        const studentNameInput = document.getElementById('student-name');
+        const poemSelect = document.getElementById('poem-select');
+        const poemDisplay = document.getElementById('poem-display');
+        const initialReactionTextarea = document.getElementById('initial-reaction');
+        const mainIdeaTextarea = document.getElementById('main-idea');
+        const favoriteLineTextarea = document.getElementById('favorite-line');
+        const submitButton = document.getElementById('submit-button');
+        const clearButton = document.getElementById('clear-button');
+        const gallery = document.getElementById('gallery');
+        const loadingMessage = document.getElementById('loading-message');
+        const messageBox = document.getElementById('message-box');
+        const ratingFilterInput = document.getElementById('rating-filter');
+        
+        // --- Event Listeners ---
+        poemSelect.addEventListener('change', (event) => {
+            const selectedPoem = event.target.value;
+            poemDisplay.textContent = poems[selectedPoem];
+        });
+
+        submitButton.addEventListener('click', async () => {
+            if (!isAuthReady) {
+                showMessageBox('bg-yellow-100 border border-yellow-200 text-yellow-700', 'Please wait for authentication to complete.');
+                return;
+            }
+
+            const name = studentNameInput.value.trim();
+            const selectedPoem = poemSelect.value;
+            const poemText = poemDisplay.textContent.trim();
+            const initialReaction = initialReactionTextarea.value.trim();
+            const mainIdea = mainIdeaTextarea.value.trim();
+            const favoriteLine = favoriteLineTextarea.value.trim();
+
+            if (!name || !selectedPoem || !initialReaction || !mainIdea || !favoriteLine) {
+                showMessageBox('bg-red-100 border border-red-200 text-red-700', 'Please fill out all fields before submitting.');
+                return;
+            }
+
+            try {
+                const reflectionsRef = collection(db, `artifacts/${appId}/public/data/reflections`);
+                await addDoc(reflectionsRef, {
+                    studentName: name,
+                    poem: poemText,
+                    initialReaction: initialReaction,
+                    mainIdea: mainIdea,
+                    favoriteLine: favoriteLine,
+                    rating: null, // Initially, no rating
+                    timestamp: Date.now(),
+                    userId: userId
+                });
+                showMessageBox('bg-green-100 border border-green-200 text-green-700', 'Your reflection has been submitted!');
+                clearAllFields();
+            } catch (error) {
+                console.error("Error submitting document: ", error);
+                showMessageBox('bg-red-100 border border-red-200 text-red-700', 'Submission failed. Please try again.');
+            }
+        });
+
+        clearButton.addEventListener('click', clearAllFields);
+
+        // Filter the gallery based on rating
+        ratingFilterInput.addEventListener('input', () => {
+            // Re-render the gallery with the new filter
+            // This relies on the onSnapshot listener, which will handle the re-render automatically.
+            // We just need to trigger a re-check of the filter logic.
+            renderGallery();
+        });
+        
+        // --- Utility Functions ---
+        function clearAllFields() {
+            studentNameInput.value = '';
+            poemSelect.value = '';
+            poemDisplay.textContent = "Please select a poem from the dropdown above to view its text.";
+            initialReactionTextarea.value = '';
+            mainIdeaTextarea.value = '';
+            favoriteLineTextarea.value = '';
+        }
+        
+        function showMessageBox(bgColor, message) {
+            messageBox.textContent = message;
+            messageBox.className = `text-center p-4 rounded-lg transition-opacity duration-300 opacity-100 ${bgColor}`;
+            setTimeout(() => {
+                messageBox.classList.remove('opacity-100');
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 300);
+            }, 5000);
+        }
+
+        function createReflectionCard(data, id) {
+            const card = document.createElement('div');
+            card.className = "p-6 bg-white rounded-lg shadow-md space-y-4";
+            
+            const nameElement = document.createElement('p');
+            nameElement.className = "text-xl font-bold text-gray-800";
+            nameElement.textContent = data.studentName;
+            card.appendChild(nameElement);
+            
+            const content = document.createElement('div');
+            content.className = "space-y-3 text-sm text-gray-700";
+            content.innerHTML = `
+                <div class="bg-gray-50 p-3 rounded-md border border-gray-100">
+                    <p class="font-semibold text-gray-600">Poem:</p>
+                    <pre class="whitespace-pre-wrap font-serif text-gray-800">${data.poem}</pre>
+                </div>
+                <div><p class="font-semibold text-gray-600">Initial Reaction:</p><p class="whitespace-pre-wrap">${data.initialReaction}</p></div>
+                <div><p class="font-semibold text-gray-600">Main Idea:</p><p class="whitespace-pre-wrap">${data.mainIdea}</p></div>
+                <div><p class="font-semibold text-gray-600">Favorite Line:</p><p class="whitespace-pre-wrap">${data.favoriteLine}</p></div>
+            `;
+            card.appendChild(content);
+
+            const ratingSection = document.createElement('div');
+            ratingSection.className = "space-y-2";
+            ratingSection.innerHTML = `
+                <label for="rating-${id}" class="text-sm font-medium text-gray-600">Your rating (1-5):</label>
+                <input type="number" id="rating-${id}" min="1" max="5" value="${data.rating || ''}" class="w-16 p-2 border border-gray-300 rounded-lg text-center">
+            `;
+            card.appendChild(ratingSection);
+
+            // Add event listener for rating
+            const ratingInput = ratingSection.querySelector(`#rating-${id}`);
+            let updateTimeout;
+            ratingInput.addEventListener('input', () => {
+                clearTimeout(updateTimeout);
+                updateTimeout = setTimeout(async () => {
+                    const newRating = parseInt(ratingInput.value, 10);
+                    if (newRating >= 1 && newRating <= 5) {
+                        try {
+                            const reflectionDocRef = doc(db, `artifacts/${appId}/public/data/reflections/${id}`);
+                            await updateDoc(reflectionDocRef, { rating: newRating });
+                            console.log('Rating updated successfully.');
+                        } catch (error) {
+                            console.error("Error updating rating: ", error);
+                        }
+                    } else if (ratingInput.value === '') {
+                        try {
+                             const reflectionDocRef = doc(db, `artifacts/${appId}/public/data/reflections/${id}`);
+                            await updateDoc(reflectionDocRef, { rating: null });
+                            console.log('Rating cleared successfully.');
+                        } catch (error) {
+                            console.error("Error clearing rating: ", error);
+                        }
+                    }
+                }, 1000); // Debounce to prevent too many writes
+            });
+
+            return card;
+        }
+
+    </script>
+</body>
+</html>
